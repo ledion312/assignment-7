@@ -1,0 +1,117 @@
+def parse_sensor_data(data_string):
+
+    device_id = ""
+
+
+    error_sum = 0
+
+
+    for char in data_string:
+
+
+        if char.isalpha():
+
+            device_id = device_id + char.upper()
+
+
+        elif char.isdigit():
+
+            num = int(char)
+
+
+            error_sum = error_sum + num
+
+
+            print("[Audit] Number detected:", num, "| Current Sum:", error_sum)
+
+
+    return device_id, error_sum
+
+def f(v):
+    return (v * v * v) - (5 * v) - 9
+
+
+def f_derivative(v):
+    return (3 * v * v) - 5
+
+def find_v_guess(target_error):
+    v = 2.0
+    step = 0.001
+    guesses = 0
+
+
+    while True:
+        value = f(v)
+
+
+        if abs(value) <= target_error:
+            break
+
+
+        v = v + step
+        guesses = guesses + 1
+
+    print("Guess & Check iterations:", guesses)
+    return v
+
+def find_v_bisection(low, high, tolerance):
+    iterations = 0
+
+
+    while (high - low) / 2 > tolerance:
+        mid = (low + high) / 2
+        iterations = iterations + 1
+
+
+        if f(mid) == 0:
+            print("Bisection iterations:", iterations)
+            return mid
+        elif f(low) * f(mid) < 0:
+            high = mid
+        else:
+            low = mid
+
+    print("Bisection iterations:", iterations)
+    return (low + high) / 2
+def find_v_newton(guess, tolerance):
+    v = guess
+    iterations = 0
+
+    while True:
+        value = f(v)
+
+
+        if abs(value) <= tolerance:
+            break
+
+        derivative = f_derivative(v)
+
+
+        if derivative == 0:
+            print("Derivative became zero. Stopping.")
+            return v
+
+
+        v = v - 0.85 * (value / derivative)
+
+        iterations = iterations + 1
+
+    print("Damped Newton iterations:", iterations)
+    return v
+
+device_id, error_sum = parse_sensor_data("a3b4c1z9")
+
+print("\nFinal Device ID:", device_id)
+print("Final Error Sum:", error_sum)
+
+
+tolerance = 0.0001
+
+root_guess = find_v_guess(tolerance)
+print("Root (Guess & Check):", root_guess)
+
+root_bisection = find_v_bisection(2, 3, tolerance)
+print("Root (Bisection):", root_bisection)
+
+root_newton = find_v_newton(2.5, tolerance)
+print("Root (Damped Newton):", root_newton)
